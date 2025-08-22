@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login con Google Sheets</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <h1>Bienvenido</h1>
+
+  <!-- Registro -->
+  <div class="box" id="formRegistro">
+    <h3>Registro</h3>
+    <input type="text" id="regNombre" placeholder="Nombre" required />
+    <input type="email" id="regCorreo" placeholder="Correo" required />
+    <input type="password" id="regPass" placeholder="Contraseña" required />
+    <button onclick="registrar()">Registrarse</button>
+    <div class="toggle">
+      ¿Ya tienes una cuenta?
+      <a href="#" onclick="mostrarLogin()">Inicia sesión</a>
+    </div>
+  </div>
+
+  <!-- Login -->
+  <div class="box hidden" id="formLogin">
+    <h3>Inicio de Sesión</h3>
+    <input type="email" id="logCorreo" placeholder="Correo" required />
+    <input type="password" id="logPass" placeholder="Contraseña" required />
+    <button onclick="login()">Iniciar Sesión</button>
+    <div class="toggle">
+      ¿No tienes cuenta?
+      <a href="#" onclick="mostrarRegistro()">Regístrate</a>
+    </div>
+  </div>
+
+  <p id="mensaje"></p>
+
+  <script>
+    const URL = "https://script.google.com/macros/s/AKfycbxqgKcUeQoUEvtIZ-wdblRHXYosYPPTr-MK5KDMrMZq_Kya0iVP7e2l7FDka_Jl-MTl/exec"; // Reemplaza con tu URL real
+
+    function registrar() {
+      const nombre = document.getElementById("regNombre").value;
+      const correo = document.getElementById("regCorreo").value;
+      const contrasena = document.getElementById("regPass").value;
+
+      fetch(URL, {
+        method: "POST",
+        body: JSON.stringify({ tipo: "registro", nombre, correo, contrasena })
+      })
+      .then(res => res.text())
+      .then(txt => {
+        document.getElementById("mensaje").innerText = txt;
+        document.getElementById("regNombre").value = "";
+        document.getElementById("regCorreo").value = "";
+        document.getElementById("regPass").value = "";
+      });
+    }
+
+    function login() {
+      const correo = document.getElementById("logCorreo").value;
+      const contrasena = document.getElementById("logPass").value;
+
+      fetch(URL, {
+        method: "POST",
+        body: JSON.stringify({ tipo: "login", correo, contrasena })
+      })
+      .then(res => res.json())
+      .then(data => {
+        document.getElementById("mensaje").innerText = data.mensaje;
+
+        if (data.status === "ok") {
+          localStorage.setItem("usuario", data.nombre || correo);
+          setTimeout(() => {
+            window.location.href="bienvenida.html";
+          }, 1000);
+        } else {
+          document.getElementById("logCorreo").value = "";
+          document.getElementById("logPass").value = "";
+        }
+      })
+      .catch(() => {
+        document.getElementById("mensaje").innerText = "Error al conectar con el servidor.";
+      });
+    }
+
+    function mostrarRegistro() {
+      document.getElementById("formRegistro").classList.remove("hidden");
+      document.getElementById("formLogin").classList.add("hidden");
+      document.getElementById("mensaje").innerText = "";
+    }
+
+    function mostrarLogin() {
+      document.getElementById("formLogin").classList.remove("hidden");
+      document.getElementById("formRegistro").classList.add("hidden");
+      document.getElementById("mensaje").innerText = "";
+    }
+  </script>
+</body>
+</html>
